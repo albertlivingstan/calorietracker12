@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calorie Tracker App (React JS)</title>
+  <!-- React and Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Bootstrap for styling -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary">Calorie Tracker App</h2>
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+
+    const { useState } = React;
+
+    function CalorieTracker() {
+      const [name, setName] = useState("");
+      const [goal, setGoal] = useState("");
+      const [breakfast, setBreakfast] = useState("");
+      const [lunch, setLunch] = useState("");
+      const [dinner, setDinner] = useState("");
+      const [snacks, setSnacks] = useState("");
+      const [total, setTotal] = useState(null);
+      const [remaining, setRemaining] = useState(null);
+
+      const handleCalculate = () => {
+        // Validation
+        if (!name || !goal || !breakfast || !lunch || !dinner || !snacks) {
+          alert("All fields are required!");
+          return;
+        }
+
+        const values = [goal, breakfast, lunch, dinner, snacks].map(Number);
+        if (values.some(v => v <= 0 || isNaN(v))) {
+          alert("All calorie values must be positive numbers!");
+          return;
+        }
+
+        const totalCalories = values[1] + values[2] + values[3] + values[4];
+        const remainingCalories = values[0] - totalCalories;
+
+        setTotal(totalCalories);
+        setRemaining(remainingCalories);
+      };
+
+      return (
+        <div className="card shadow p-4 mx-auto" style={{maxWidth: '500px'}}>
+          <div className="mb-3">
+            <label className="form-label">Name:</label>
+            <input type="text" className="form-control" value={name}
+              onChange={(e) => setName(e.target.value)} placeholder="Enter your name"/>
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Daily Calorie Goal:</label>
+            <input type="number" className="form-control" value={goal}
+              onChange={(e) => setGoal(e.target.value)} placeholder="Enter calorie goal"/>
+          </div>
+
+          <div className="row">
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Breakfast Calories:</label>
+              <input type="number" className="form-control" value={breakfast}
+                onChange={(e) => setBreakfast(e.target.value)} placeholder="e.g. 300"/>
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Lunch Calories:</label>
+              <input type="number" className="form-control" value={lunch}
+                onChange={(e) => setLunch(e.target.value)} placeholder="e.g. 500"/>
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Dinner Calories:</label>
+              <input type="number" className="form-control" value={dinner}
+                onChange={(e) => setDinner(e.target.value)} placeholder="e.g. 600"/>
+            </div>
+            <div className="col-md-6 mb-3">
+              <label className="form-label">Snacks Calories:</label>
+              <input type="number" className="form-control" value={snacks}
+                onChange={(e) => setSnacks(e.target.value)} placeholder="e.g. 200"/>
+            </div>
+          </div>
+
+          <button className="btn btn-primary w-100 mt-2" onClick={handleCalculate}>
+            Calculate Calories
+          </button>
+
+          {total !== null && (
+            <div className="mt-4 p-3 border rounded bg-white">
+              <h5>Results</h5>
+              <p><strong>Name:</strong> {name}</p>
+              <p><strong>Daily Calorie Goal:</strong> {goal} kcal</p>
+              <p><strong>Total Calories Consumed:</strong> {total} kcal</p>
+              <p>
+                <strong>Remaining Calories:</strong>{" "}
+                <span style={{color: remaining < 0 ? 'red' : 'green', fontWeight: 'bold'}}>
+                  {remaining} kcal — {remaining < 0
+                    ? "You exceeded your daily calorie goal!"
+                    : "You are within your daily goal!"}
+                </span>
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<CalorieTracker />);
+
+  </script>
+</body>
+</html>
